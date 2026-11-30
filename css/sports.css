@@ -448,9 +448,23 @@
   flex: 1.6;
 }
 
+/* Divider between the F1 panels; gap + padding keep the old 24px (race week: 32px) between contents. */
+.f1-columns {
+  gap: 12px;
+}
+
+.f1-columns > .sports-col + .sports-col {
+  padding-left: 12px;
+  border-left: 1px solid #e8eaed;
+}
+
 /* Race-week row: columns hug their content so every horizontal gap is the same. */
 .f1-race-week-grid {
-  gap: 32px;
+  gap: 16px;
+}
+
+.f1-race-week-grid > .sports-col + .sports-col {
+  padding-left: 16px;
 }
 
 .f1-race-week-grid > .sports-col {

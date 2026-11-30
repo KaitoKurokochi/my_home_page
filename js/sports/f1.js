@@ -264,7 +264,7 @@ function renderF1(data) {
   }
 
   const grid = document.createElement('div');
-  grid.className = 'sports-two-col';
+  grid.className = 'sports-two-col f1-columns';
   if (raceWeek) {
     grid.classList.add('f1-race-week-grid');
     const thisWeek = buildF1NextRaceCol(

@@ -134,6 +134,37 @@ function makeEmptyNote(text) {
   return p;
 }
 
+// Written to vault by the football department (premier_league_analysis), overwritten every round.
+// A self-contained HTML file of ~1.6MB, hence the raw fetch.
+const PL_PREVIEW_PATH = 'football/preview.html';
+
+// The tab is opened before the fetch, inside the click, so the popup blocker lets it through.
+async function openPlRoundPreview() {
+  const tab = window.open('', '_blank');
+  if (!tab) return;
+  tab.document.title = '次節プレビュー';
+  tab.document.body.textContent = '読み込み中...';
+  try {
+    const html = await githubFetchRaw(PL_PREVIEW_PATH);
+    tab.location.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  } catch (e) {
+    tab.document.body.textContent = e.status === 404
+      ? '次節プレビューはまだありません。'
+      : `次節プレビューを読み込めませんでした（${e.message}）`;
+  }
+}
+
+function initPlPreviewButton() {
+  const btn = document.getElementById('pl-preview-btn');
+  if (btn) btn.addEventListener('click', openPlRoundPreview);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPlPreviewButton);
+} else {
+  initPlPreviewButton();
+}
+
 function renderPremierLeague(data) {
   const container = document.getElementById('sports-pl-content');
   if (!container || !data.pl) return;

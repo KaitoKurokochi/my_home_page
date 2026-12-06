@@ -1,6 +1,6 @@
 // ── Full-text search over the docs mirrored to vault ──
 // Reads docs/search/<shard>.json (built by agent-scripts' lib/docs_vault_sync.py), one shard per department.
-// Depends on: shared/github-client.js (GITHUB_OWNER, NOTES_REPO, githubFetch, githubHeaders, esc)
+// Depends on: shared/github-client.js (githubFetch, githubFetchRaw, esc)
 
 const SEARCH_MANIFEST_PATH = 'docs/search/index.json';
 const MAX_SEARCH_RESULTS = 50;
@@ -10,21 +10,11 @@ const SNIPPET_LEAD = 40;  // characters of context kept before the first match w
 
 let _searchDocs = null;
 
-// Raw media type: the JSON Contents API inlines no content above 1MB, a shard may grow past that.
-async function fetchVaultRaw(path) {
-  const res = await fetch(
-    `https://api.github.com/repos/${GITHUB_OWNER}/${NOTES_REPO}/contents/${path}`,
-    { headers: { ...githubHeaders(), Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }
-  );
-  if (!res.ok) throw Object.assign(new Error(`${res.status} ${path}`), { status: res.status });
-  return res.text();
-}
-
-// A shard that fails to load is skipped; the load fails only when no shard could be read.
+// Raw fetch: a shard may grow past 1MB. A shard that fails to load is skipped; the load fails only when no shard could be read.
 async function loadSearchDocs() {
   if (_searchDocs) return _searchDocs;
   const shardFiles = JSON.parse(await githubFetch(SEARCH_MANIFEST_PATH));
-  const settled = await Promise.allSettled(shardFiles.map(f => fetchVaultRaw(`docs/search/${f}`).then(JSON.parse)));
+  const settled = await Promise.allSettled(shardFiles.map(f => githubFetchRaw(`docs/search/${f}`).then(JSON.parse)));
   const docs = settled.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
   if (!docs.length) throw new Error('検索用の索引を読み込めませんでした');
   _searchDocs = docs.map(d => ({ ...d, lowerPath: d.path.toLowerCase(), lowerText: d.text.toLowerCase() }));

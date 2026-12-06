@@ -53,6 +53,26 @@
   opacity: 0.8;
 }
 
+.sports-section-header--with-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pl-preview-btn {
+  padding: 4px 12px;
+  border: 1px solid #dadce0;
+  border-radius: 16px;
+  background: #fff;
+  color: #1a73e8;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pl-preview-btn:hover {
+  background: #f1f3f4;
+}
+
 .sports-section-label {
   font-size: 0.72rem;
   font-weight: 600;

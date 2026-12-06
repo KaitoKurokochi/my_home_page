@@ -44,6 +44,18 @@ async function githubFetch(path, options = {}) {
   return text;
 }
 
+// Same file as githubFetch() but via the raw media type: the JSON Contents API inlines no
+// content above 1MB (content comes back empty), so use this for files that can exceed that.
+async function githubFetchRaw(path, options = {}) {
+  const repo = options.repo || NOTES_REPO;
+  const res = await fetch(
+    `https://api.github.com/repos/${GITHUB_OWNER}/${repo}/contents/${path}`,
+    { headers: { ...githubHeaders(), Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }
+  );
+  if (!res.ok) throw Object.assign(new Error(`${res.status} ${path}`), { status: res.status });
+  return res.text();
+}
+
 // ── HTML escape ───────────────────────────────────────────────────────────────
 
 function esc(str) {

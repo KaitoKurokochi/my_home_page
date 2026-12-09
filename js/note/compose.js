@@ -89,7 +89,18 @@ function renderRoleBar() {
     });
     bar.appendChild(pill);
   });
+  renderDueBar();
   updateNoteTemplate();
+}
+
+// ── Due bar (Todo only) ───────────────────────────────────────────────────────
+function renderDueBar() {
+  const container = document.getElementById('note-due-bar');
+  const textarea = document.getElementById('note-input');
+  if (!container || !textarea) return;
+  renderDueButtons(container, textarea, {
+    visible: selectedRoles.has('Todo'), buttonClass: 'note-due-btn', refocus: true,
+  });
 }
 
 // ── Label-specific templates ──────────────────────────────────────────────────
@@ -139,11 +150,12 @@ function renderNoteUI() {
         placeholder="What did you notice or learn today?"
         rows="4"
       ></textarea>
-      <div id="note-role-bar" class="note-role-bar"></div>
       <div class="note-form-footer">
+        <div id="note-role-bar" class="note-role-bar"></div>
         <span id="note-status" class="note-status"></span>
         <button type="submit" class="note-submit">Save</button>
       </div>
+      <div id="note-due-bar" class="note-due-bar hidden"></div>
     </form>
     <div id="note-list" class="note-list"></div>
   `;
@@ -151,6 +163,7 @@ function renderNoteUI() {
   if (!selectedLabel) selectedLabel = defaultLabelForZone(window.currentZone);
   renderLabelBar();
   renderRoleBar();
+  document.getElementById('note-input').addEventListener('input', renderDueBar);
 
   document.getElementById('note-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -229,6 +242,7 @@ function renderNoteUI() {
       const created = await res.json();
 
       document.getElementById('note-input').value = '';
+      renderDueBar();
       currentMention = null;
       renderMentionBadge();
       status.textContent = 'Saved.';

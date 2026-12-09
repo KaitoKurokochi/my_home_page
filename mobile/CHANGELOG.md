@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Due quick buttons (今日まで / 明日まで / 今週中 / 来週まで) under the Role row when the Todo role is selected; tapping one prefixes the note with that deadline phrase (#854)
 - Files button under the form opens a popup to browse and read the markdown mirrored from `~/docs` (folder navigation, formatted rendering) (#415)
 
 ## [1.5.0] - 2026-09-23

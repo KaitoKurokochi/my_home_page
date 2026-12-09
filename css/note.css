@@ -39,6 +39,9 @@
   max-width: 720px;
 }
 
+/* Pushes the status and Save button to the right end of the footer row. */
+.note-form-footer .note-role-bar { margin-right: auto; }
+
 .note-status {
   font-size: 0.8rem;
   color: #9aa0a6;
@@ -492,6 +495,42 @@
 }
 
 .note-role-pill.selected {
+  border-color: #137333;
+  background: #e6f4ea;
+  color: #137333;
+  font-weight: 600;
+}
+
+/* ── Due bar (Todo only) ──────────────────────────────────────────────────────*/
+
+.note-due-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 720px;
+}
+
+.note-due-bar.hidden { display: none; }
+
+.note-due-btn {
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1.5px solid #dadce0;
+  background: #fff;
+  font-size: 0.8rem;
+  color: #5f6368;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.note-due-btn:hover {
+  border-color: #137333;
+  color: #137333;
+}
+
+.note-due-btn.selected {
   border-color: #137333;
   background: #e6f4ea;
   color: #137333;

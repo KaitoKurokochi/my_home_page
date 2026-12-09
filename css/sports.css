@@ -59,18 +59,14 @@
   gap: 16px;
 }
 
+/* Shape and hover come from .paper-link (the 日経 button); only the colour is the PL's.
+   margin-left: collapse.css's .collapse-head gap (8px, loaded later) overrides the header's gap. */
 .pl-preview-btn {
-  padding: 4px 12px;
-  border: 1px solid #dadce0;
-  border-radius: 16px;
-  background: #fff;
-  color: #1a73e8;
-  font-size: 0.8rem;
+  margin-left: 20px;
+  background: #37003c;
+  border: none;
+  font-family: inherit;
   cursor: pointer;
-}
-
-.pl-preview-btn:hover {
-  background: #f1f3f4;
 }
 
 .sports-section-label {

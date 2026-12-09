@@ -2,11 +2,6 @@
 // Reads sports.json's `f1` key: four panels (last race, drivers, constructors, next race)
 // and a highlight row that reuses renderNpbHighlights().
 
-const F1_JST_FORMAT = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short',
-  hour: '2-digit', minute: '2-digit', hour12: false,
-});
-
 const F1_JST_OFFSET_MS = 9 * 3600 * 1000;
 const F1_PRACTICE_NAME = /^FP\d$/;
 
@@ -176,7 +171,7 @@ function buildF1SessionList(sessions, extraClass = '') {
     name.textContent = s.name;
     const time = document.createElement('span');
     time.className = 'mlb-stats-line';
-    time.textContent = F1_JST_FORMAT.format(new Date(s.utc));
+    time.textContent = JST_DATETIME_FORMAT.format(new Date(s.utc));
     li.appendChild(name);
     li.appendChild(time);
     ul.appendChild(li);

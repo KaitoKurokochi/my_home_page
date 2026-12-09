@@ -212,6 +212,12 @@
   text-align: center;
 }
 
+.sports-result-score--kickoff {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: #5f6368;
+}
+
 .sports-result-score--none {
   font-size: 0.75rem;
   color: #80868b;

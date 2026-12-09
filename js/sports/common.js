@@ -67,7 +67,22 @@ function makeTeamBadge(logo, teamName) {
   return span;
 }
 
-// [home badge] [score / LIVE / 予定] [away badge]; the score links to the game page when game_url is set.
+// "12/13(日) 23:00" — kickoff/session times from UTC ISO strings.
+const JST_DATETIME_FORMAT = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short',
+  hour: '2-digit', minute: '2-digit', hour12: false,
+});
+
+// Date over time, in place of the score of a game not yet started.
+function buildKickoffSpan(kickoffUtc) {
+  const span = document.createElement('span');
+  span.className = 'sports-result-score sports-result-score--kickoff';
+  const [day, time] = JST_DATETIME_FORMAT.format(new Date(kickoffUtc)).split(' ');
+  span.append(day, document.createElement('br'), time);
+  return span;
+}
+
+// [home badge] [score / LIVE / kickoff (予定 without one)] [away badge]; the score links to the game page when game_url is set.
 // makeBadge(teamId, teamName) supplies each league's own logo CDN.
 function buildForeignGameItem(g, makeBadge) {
   const li = document.createElement('li');
@@ -91,6 +106,8 @@ function buildForeignGameItem(g, makeBadge) {
       scoreSpan.textContent = scoreText;
       li.appendChild(scoreSpan);
     }
+  } else if (g.status !== 'live' && g.kickoff) {
+    li.appendChild(buildKickoffSpan(g.kickoff));
   } else {
     const scoreSpan = document.createElement('span');
     scoreSpan.className = 'sports-result-score';

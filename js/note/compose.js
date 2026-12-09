@@ -222,7 +222,7 @@ function renderNoteUI() {
     const body = refPrefix + text;
 
     try {
-      const res = await fetch(GITHUB_API, {
+      const res = await fetchGithubApi(GITHUB_API, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${getToken()}`,
@@ -232,11 +232,7 @@ function renderNoteUI() {
         body: JSON.stringify({ title: newTitle, body, labels: ['note'] }),
       });
 
-      if (res.status === 401) {
-        localStorage.removeItem(NOTE_TOKEN_KEY);
-        renderTokenSetup();
-        return;
-      }
+      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
       if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
 
       const created = await res.json();

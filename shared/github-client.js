@@ -21,6 +21,23 @@ function githubHeaders() {
   return headers;
 }
 
+// ── 401 handling ──────────────────────────────────────────────────────────────
+
+// fetch() for api.github.com. On the first 401 of the page load the stored token is
+// dropped and "github-unauthorized" fires, so each page can show its token setup
+// form (later 401s from requests already in flight are ignored).
+let githubUnauthorizedNotified = false;
+
+async function fetchGithubApi(url, init) {
+  const res = await fetch(url, init);
+  if (res.status === 401 && !githubUnauthorizedNotified) {
+    githubUnauthorizedNotified = true;
+    localStorage.removeItem('NOTE_TOKEN');
+    window.dispatchEvent(new Event('github-unauthorized'));
+  }
+  return res;
+}
+
 // ── GitHub Contents API fetch ─────────────────────────────────────────────────
 //
 // Fetches a file and returns the decoded text; throws on HTTP error.
@@ -31,7 +48,7 @@ function githubHeaders() {
 async function githubFetch(path, options = {}) {
   const repo = options.repo || NOTES_REPO;
 
-  const res = await fetch(
+  const res = await fetchGithubApi(
     `https://api.github.com/repos/${GITHUB_OWNER}/${repo}/contents/${path}`,
     { headers: githubHeaders(), cache: 'no-store' }
   );
@@ -48,7 +65,7 @@ async function githubFetch(path, options = {}) {
 // content above 1MB (content comes back empty), so use this for files that can exceed that.
 async function githubFetchRaw(path, options = {}) {
   const repo = options.repo || NOTES_REPO;
-  const res = await fetch(
+  const res = await fetchGithubApi(
     `https://api.github.com/repos/${GITHUB_OWNER}/${repo}/contents/${path}`,
     { headers: { ...githubHeaders(), Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }
   );

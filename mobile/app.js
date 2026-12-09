@@ -128,11 +128,13 @@ function renderMentionBadge() {
 
 // ── Token setup ───────────────────────────────────────────────────────────────
 
+window.addEventListener('github-unauthorized', renderTokenSetup);
+
 function renderTokenSetup() {
   const c = document.getElementById('form-container');
   c.innerHTML = `
     <div class="token-setup">
-      <p>GitHub Personal Access Token (fine-grained PAT) を入力してください。<br>トークンはこのブラウザのlocalStorageにのみ保存されます。</p>
+      <p>GitHub トークンが未設定か期限切れ（401）です。Personal Access Token (fine-grained PAT) を入力してください。<br>トークンはこのブラウザのlocalStorageにのみ保存されます。</p>
       <input type="password" id="token-input" class="token-input" placeholder="ghp_xxxxxxxxxxxx" />
       <button class="submit-btn" id="token-save">保存</button>
     </div>
@@ -275,7 +277,7 @@ function renderForm() {
     const title = buildTitle(selectedLabel, [...selectedRoles]);
 
     try {
-      const res = await fetch(GITHUB_API, {
+      const res = await fetchGithubApi(GITHUB_API, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${getToken()}`,
@@ -284,7 +286,7 @@ function renderForm() {
         },
         body: JSON.stringify({ title, body, labels: ['note'] }),
       });
-      if (res.status === 401) { localStorage.removeItem('NOTE_TOKEN'); renderTokenSetup(); return; }
+      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
       if (!res.ok) throw new Error(`${res.status}`);
 
       document.getElementById('note-input').value = '';

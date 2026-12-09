@@ -30,11 +30,13 @@ function saveRoles(roles) {
 
 // ── Token setup UI ────────────────────────────────────────────────────────────
 
+window.addEventListener('github-unauthorized', renderTokenSetup);
+
 function renderTokenSetup() {
   const container = document.getElementById('note-container');
   container.innerHTML = `
     <div class="note-setup">
-      <p class="note-setup-desc">GitHub token is not set. Enter your fine-grained PAT to enable My Note.</p>
+      <p class="note-setup-desc">GitHub token is not set or has expired (401). Enter a fine-grained PAT to load this page.</p>
       <div class="note-setup-row">
         <input type="password" id="note-token-input" class="note-token-input" placeholder="ghp_xxxxxxxxxxxx" />
         <button id="note-token-save" class="note-submit">Save</button>
@@ -46,8 +48,7 @@ function renderTokenSetup() {
     const val = document.getElementById('note-token-input').value.trim();
     if (!val) return;
     localStorage.setItem(NOTE_TOKEN_KEY, val);
-    await fetchDepartmentLabels();
-    renderNoteUI();
-    loadNotes();
+    // Reload so every section (news, sports, calendar, ...) refetches with the new token.
+    location.reload();
   });
 }

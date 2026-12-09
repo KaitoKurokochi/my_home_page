@@ -95,10 +95,10 @@ function makeF1Col(title) {
   return col;
 }
 
-function appendF1Empty(col) {
+function appendF1Empty(col, text = 'データなし') {
   const p = document.createElement('p');
   p.className = 'sports-empty';
-  p.textContent = 'データなし';
+  p.textContent = text;
   col.appendChild(p);
 }
 
@@ -180,16 +180,18 @@ function buildF1SessionList(sessions, extraClass = '') {
 }
 
 // splitSessions: race-week layout with Quali/Race (emphasised) beside the practice sessions.
-function buildF1NextRaceCol(next, columnTitle = '次のレース', { splitSessions = false } = {}) {
+// seasonPrefix: shown before the round when next is in another season (the off-season opener).
+// emptyText: shown when there is no next race.
+function buildF1NextRaceCol(next, columnTitle = '次のレース', { splitSessions = false, seasonPrefix = '', emptyText } = {}) {
   const col = makeF1Col(columnTitle);
   if (!next) {
-    appendF1Empty(col);
+    appendF1Empty(col, emptyText);
     return col;
   }
 
   const title = document.createElement('div');
   title.className = 'f1-next-title';
-  title.textContent = `R${next.round} ${next.name}`;
+  title.textContent = `${seasonPrefix}R${next.round} ${next.name}`;
   col.appendChild(title);
 
   const circuit = document.createElement('div');
@@ -246,10 +248,14 @@ function renderF1(data) {
   const weekStartMs = f1.next_race ? f1RaceWeekStartMs(f1.next_race) : null;
   const raceWeek = weekStartMs !== null && Date.now() >= weekStartMs;
 
-  if (raceWeek && f1.season && f1.total_rounds) {
+  // next_race.season/total_rounds differ from f1's for next season's opener; older data lacks them.
+  const nextSeason = f1.next_race ? (f1.next_race.season || f1.season) : null;
+  const nextTotalRounds = f1.next_race ? (f1.next_race.total_rounds || f1.total_rounds) : null;
+
+  if (raceWeek && nextSeason && nextTotalRounds) {
     const header = document.createElement('div');
     header.className = 'sports-results-date';
-    header.textContent = `▽${f1.season} Season · Round ${f1.next_race.round} / ${f1.total_rounds} 開催週`;
+    header.textContent = `▽${nextSeason} Season · Round ${f1.next_race.round} / ${nextTotalRounds} 開催週`;
     container.appendChild(header);
   } else if (f1.season && f1.round && f1.total_rounds) {
     const header = document.createElement('div');
@@ -273,7 +279,13 @@ function renderF1(data) {
   }
   grid.appendChild(buildF1StandingsCol('Drivers順位', f1.drivers));
   grid.appendChild(buildF1StandingsCol('Constructors順位', f1.constructors, { isTeamRow: true }));
-  if (!raceWeek) grid.appendChild(buildF1NextRaceCol(f1.next_race));
+  if (!raceWeek) {
+    const seasonOver = f1.round != null && f1.round === f1.total_rounds;
+    grid.appendChild(buildF1NextRaceCol(f1.next_race, '次のレース', {
+      seasonPrefix: nextSeason && nextSeason !== f1.season ? `${nextSeason} ` : '',
+      emptyText: seasonOver ? 'シーズン終了' : undefined,
+    }));
+  }
   container.appendChild(grid);
 
   const hlEl = renderNpbHighlights(raceWeek ? filterF1RaceWeekVideos(f1.videos, weekStartMs) : f1.videos);

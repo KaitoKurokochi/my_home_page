@@ -252,6 +252,36 @@
   visibility: hidden;
 }
 
+/* ── Project bar (#855): the selected label's active projects ────────────────*/
+
+.note-project-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 12px;
+  max-width: 720px;
+}
+
+.note-project-bar.hidden { display: none; }
+
+.note-project-btn {
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px dashed #dadce0;
+  background: #fff;
+  font-size: 0.75rem;
+  color: #5f6368;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.note-project-btn:hover {
+  border-color: #1a73e8;
+  color: #1a73e8;
+}
+
 .note-item-tags {
   display: flex;
   align-items: center;

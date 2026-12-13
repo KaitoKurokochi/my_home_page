@@ -64,7 +64,55 @@ function renderLabelBar() {
     bar.appendChild(pill);
   });
 
+  renderProjectBar();
   updateNoteTemplate();
+}
+
+// ── Project bar (#855) ────────────────────────────────────────────────────────
+// The selected department's active projects; clicking one puts "Project: " at the head of the
+// note. It is only a hint for agent-scripts' Todo distribution, which still decides the subsection.
+
+// Every prefix a button has offered (any label), so a pick after switching labels still swaps.
+const shownProjectPrefixes = new Set();
+
+// "Yakyu-Gakkai (野球学会)" -> "Yakyu-Gakkai: " (the trailing parenthetical is only a gloss).
+function projectPrefix(name) {
+  return name.replace(/\s*[（(][^（()）]*[)）]\s*$/, '') + ': ';
+}
+
+async function renderProjectBar() {
+  const bar = document.getElementById('note-project-bar');
+  if (!bar) return;
+  const label = selectedLabel;
+  const key = label ? departmentKeyForLabel(label) : null;
+  const subsectionProjects = key ? await fetchDepartmentProjectNames(key) : [];
+  if (label !== selectedLabel) return;  // the label changed while fetching; that render wins
+  const extras = key ? departmentExtraProjectButtons(key) : [];
+  const projects = [...new Set([...subsectionProjects, ...extras])];
+
+  bar.innerHTML = '';
+  bar.classList.toggle('hidden', projects.length === 0);
+  projects.forEach(name => shownProjectPrefixes.add(projectPrefix(name)));
+  projects.forEach((name) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'note-project-btn';
+    btn.textContent = name;
+    btn.addEventListener('click', () => setProjectPrefix(name));
+    bar.appendChild(btn);
+  });
+}
+
+// Only a prefix of a shown button is replaced, so ordinary text like "Note: …" is never eaten.
+function setProjectPrefix(name) {
+  const textarea = document.getElementById('note-input');
+  if (!textarea) return;
+  const current = [...shownProjectPrefixes].find(p => textarea.value.startsWith(p));
+  const rest = current ? textarea.value.slice(current.length) : textarea.value;
+  textarea.value = projectPrefix(name) + rest;
+  textarea.focus();
+  textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  renderDueBar();
 }
 
 // ── Role bar ──────────────────────────────────────────────────────────────────
@@ -142,6 +190,7 @@ function renderNoteUI() {
   const container = document.getElementById('note-container');
   container.innerHTML = `
     <div id="note-label-bar" class="note-label-bar"></div>
+    <div id="note-project-bar" class="note-project-bar hidden"></div>
     <form id="note-form" class="note-form" autocomplete="off">
       <div id="note-mention-badge" class="note-mention-badge hidden"></div>
       <textarea

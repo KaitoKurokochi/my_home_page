@@ -90,6 +90,14 @@ body.files-open { overflow: hidden; }
 .md-text { margin: 4px 0; }
 .md-gap { height: 6px; }
 
+/* Tables (#894): wide tables scroll sideways inside the modal instead of widening it */
+.md-table-wrap { overflow-x: auto; margin: 8px 0; -webkit-overflow-scrolling: touch; }
+.md-table { border-collapse: collapse; font-size: 0.84rem; line-height: 1.45; min-width: 60%; }
+.md-table th, .md-table td { border: 1px solid #d1d1d6; padding: 5px 9px; text-align: left; vertical-align: top; }
+.md-table th { background: #f2f2f7; font-weight: 600; white-space: nowrap; }
+.md-table tbody tr:nth-child(even) td { background: #fafafc; }
+.md-table code { font-size: 0.8rem; background: #f2f2f7; padding: 0 4px; border-radius: 4px; }
+
 .files-body .placeholder { color: #8e8e93; font-size: 0.9rem; text-align: center; padding-top: 40px; }
 
 .files-search-row { padding: 8px 12px; border-bottom: 1px solid #e5e5ea; }

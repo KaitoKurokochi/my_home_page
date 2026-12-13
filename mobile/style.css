@@ -191,6 +191,34 @@ body {
 
 .role-pill:active::after { opacity: 1; }
 
+/* Due quick buttons (Todo only) */
+.due-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.due-row.hidden { display: none; }
+
+.due-pill {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid #d1d1d6;
+  background: #fff;
+  font-size: 0.85rem;
+  color: #3c3c43;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.due-pill.selected {
+  border-color: #34c759;
+  background: #e6f4ea;
+  color: #1e7a34;
+  font-weight: 600;
+}
+
 /* Mention badge */
 .mention-badge {
   display: flex;

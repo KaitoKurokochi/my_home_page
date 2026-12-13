@@ -18,7 +18,7 @@
     const token = getToken();
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    const res = await fetch(
+    const res = await fetchGithubApi(
       `https://api.github.com/repos/${GITHUB_OWNER}/${NOTES_REPO}/contents/${path}`,
       { headers }
     );

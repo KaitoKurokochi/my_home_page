@@ -128,11 +128,13 @@ function renderMentionBadge() {
 
 // ── Token setup ───────────────────────────────────────────────────────────────
 
+window.addEventListener('github-unauthorized', renderTokenSetup);
+
 function renderTokenSetup() {
   const c = document.getElementById('form-container');
   c.innerHTML = `
     <div class="token-setup">
-      <p>GitHub Personal Access Token (fine-grained PAT) を入力してください。<br>トークンはこのブラウザのlocalStorageにのみ保存されます。</p>
+      <p>GitHub トークンが未設定か期限切れ（401）です。Personal Access Token (fine-grained PAT) を入力してください。<br>トークンはこのブラウザのlocalStorageにのみ保存されます。</p>
       <input type="password" id="token-input" class="token-input" placeholder="ghp_xxxxxxxxxxxx" />
       <button class="submit-btn" id="token-save">保存</button>
     </div>
@@ -149,6 +151,16 @@ function renderTokenSetup() {
 
 let selectedLabel = null;
 const selectedRoles = new Set();
+
+// Due quick buttons (Todo only)
+function renderDueRow() {
+  const container = document.getElementById('due-row');
+  const textarea = document.getElementById('note-input');
+  if (!container || !textarea) return;
+  renderDueButtons(container, textarea, {
+    visible: selectedRoles.has('Todo'), buttonClass: 'due-pill', refocus: false,
+  });
+}
 
 function renderForm() {
   const c = document.getElementById('form-container');
@@ -172,6 +184,7 @@ function renderForm() {
       <div>
         <p class="section-title">Role</p>
         <div class="role-row" id="role-row"></div>
+        <div class="due-row hidden" id="due-row"></div>
       </div>
 
       <div id="mention-badge" class="mention-badge hidden">
@@ -223,10 +236,14 @@ function renderForm() {
         selectedRoles.add(key);
         pill.classList.add('selected');
       }
+      renderDueRow();
       updateNoteTemplate();
     });
     roleRow.appendChild(pill);
   });
+
+  renderDueRow();
+  document.getElementById('note-input').addEventListener('input', renderDueRow);
 
   document.getElementById('mention-badge').querySelector('.mention-clear').addEventListener('click', () => {
     currentMention = null;
@@ -260,7 +277,7 @@ function renderForm() {
     const title = buildTitle(selectedLabel, [...selectedRoles]);
 
     try {
-      const res = await fetch(GITHUB_API, {
+      const res = await fetchGithubApi(GITHUB_API, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${getToken()}`,
@@ -269,7 +286,7 @@ function renderForm() {
         },
         body: JSON.stringify({ title, body, labels: ['note'] }),
       });
-      if (res.status === 401) { localStorage.removeItem('NOTE_TOKEN'); renderTokenSetup(); return; }
+      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
       if (!res.ok) throw new Error(`${res.status}`);
 
       document.getElementById('note-input').value = '';
@@ -277,6 +294,7 @@ function renderForm() {
       currentMention = null;
       renderMentionBadge();
       roleRow.querySelectorAll('.role-pill').forEach(p => p.classList.remove('selected'));
+      renderDueRow();
       status.textContent = 'Saved ✓';
       status.className = 'form-status ok';
       notesLoaded = false;

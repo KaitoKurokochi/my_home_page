@@ -30,7 +30,7 @@ function _syncHeaders() {
 async function pullSync() {
   if (!getToken()) return;
   try {
-    const res = await fetch(SYNC_API, { headers: _syncHeaders() });
+    const res = await fetchGithubApi(SYNC_API, { headers: _syncHeaders() });
     if (!res.ok) return;
     const data = await res.json();
     const content = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
@@ -47,7 +47,7 @@ async function pushSync() {
   const rolesRaw = localStorage.getItem(NOTE_ROLES_KEY);
 
   async function attempt() {
-    const getRes = await fetch(SYNC_API, { headers: _syncHeaders() });
+    const getRes = await fetchGithubApi(SYNC_API, { headers: _syncHeaders() });
     let sha = null;
     let existing = {};
     if (getRes.ok) {
@@ -60,7 +60,7 @@ async function pushSync() {
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2) + '\n')));
     const body = { message: 'sync', content: encoded };
     if (sha) body.sha = sha;
-    return fetch(SYNC_API, { method: 'PUT', headers: _syncHeaders(), body: JSON.stringify(body) });
+    return fetchGithubApi(SYNC_API, { method: 'PUT', headers: _syncHeaders(), body: JSON.stringify(body) });
   }
 
   try {

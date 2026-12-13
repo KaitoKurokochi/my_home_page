@@ -26,6 +26,13 @@ function departmentKeyForLabel(label) {
   return hit ? hit.key : label;
 }
 
+// The department toml's optional `project_buttons` (e.g. living's "To buy"), published by
+// agent-scripts' select_departments.py; [] when unset or before departments.json is fetched.
+function departmentExtraProjectButtons(departmentKey) {
+  const hit = _departmentList.find(d => d.key === departmentKey);
+  return Array.isArray(hit && hit.project_buttons) ? hit.project_buttons : [];
+}
+
 // Fetches once (cached after). Callers needing the labels synchronously (renderLabelBar, etc.)
 // await this once during page init, then read getLabels() (each side's own cache-reader).
 async function fetchDepartmentLabels() {

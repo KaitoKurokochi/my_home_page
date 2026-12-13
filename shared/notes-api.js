@@ -24,7 +24,7 @@ function buildTitle(label, roles) {
 // ── Issue update (PATCH) ──────────────────────────────────────────────────────
 
 async function updateIssue(number, patch) {
-  const res = await fetch(`${GITHUB_API}/${number}`, {
+  const res = await fetchGithubApi(`${GITHUB_API}/${number}`, {
     method: 'PATCH',
     headers: {
       'Authorization': `Bearer ${getToken()}`,
@@ -52,7 +52,7 @@ function changeIssueTitleOptimistically(issue, newTitle, replaceItem) {
 // "note"-labeled issues from the last `cutoffHours` hours, newest first, capped at `limit`.
 
 async function fetchRecentNotes({ cutoffHours = 5, limit = 10 } = {}) {
-  const res = await fetch(
+  const res = await fetchGithubApi(
     `${GITHUB_API}?labels=note&state=all&per_page=20&sort=created&direction=desc`,
     { headers: { 'Authorization': `Bearer ${getToken()}`, 'Accept': 'application/vnd.github+json' } }
   );

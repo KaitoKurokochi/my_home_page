@@ -147,3 +147,35 @@ async function fetchStatusReportData() {
 
   return { departments: results.filter(Boolean), autoExpandNames };
 }
+
+// ── Active projects (#855) ───────────────────────────────────────────────────
+// A department's active projects are the "### " subsections of the first "## " section of its
+// status.md (the Todo heading; agent-scripts keeps them in line with CLAUDE.md's In Progress).
+// Catch-all buckets are not projects, and a trailing "（detail → …）" note is dropped.
+const NON_PROJECT_SUBSECTIONS = new Set(['general', 'その他']);
+
+function extractTodoProjectNames(md) {
+  const names = [];
+  let inFirstSection = false;
+  for (const line of md.split('\n')) {
+    if (/^## /.test(line)) {
+      if (inFirstSection) break;
+      inFirstSection = true;
+    } else if (inFirstSection && /^### /.test(line)) {
+      const name = line.slice(4).replace(/\s*[（(]\s*detail\s*→[^（()）]*[)）]\s*$/i, '').trim();
+      if (name && !NON_PROJECT_SUBSECTIONS.has(name.toLowerCase())) names.push(name);
+    }
+  }
+  return names;
+}
+
+const _departmentProjectsCache = new Map();  // department key -> Promise<string[]>
+
+// [] when the department has no subsections or its status.md cannot be read.
+function fetchDepartmentProjectNames(departmentKey) {
+  if (!_departmentProjectsCache.has(departmentKey)) {
+    _departmentProjectsCache.set(departmentKey,
+      githubFetch(`${departmentKey}/status.md`).then(extractTodoProjectNames).catch(() => []));
+  }
+  return _departmentProjectsCache.get(departmentKey);
+}

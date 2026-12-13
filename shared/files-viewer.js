@@ -40,6 +40,57 @@ function renderDirectory(entries, dir) {
   return [...folderHtml, ...fileHtml].join('');
 }
 
+// ── Tables (#894) ─────────────────────────────────────────────────────────────
+// Grouped here rather than in tokenizeMarkdown(), whose other users (status reports) render every
+// token type themselves and would not know a 'table' token.
+
+const TABLE_ROW_RE = /^\|.*\|$/;
+const TABLE_SEPARATOR_RE = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
+
+// Splits on "|" but not on an escaped "\|".
+function splitTableCells(row) {
+  return row.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+}
+
+// Consecutive "| … |" paragraph lines become one { type: 'table', header, rows } token; a header
+// exists only when the second line is a "|---|" separator.
+function groupTableTokens(tokens) {
+  const grouped = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'paragraph' || !TABLE_ROW_RE.test(tokens[i].text)) {
+      grouped.push(tokens[i]);
+      continue;
+    }
+    const lines = [];
+    while (i < tokens.length && tokens[i].type === 'paragraph' && TABLE_ROW_RE.test(tokens[i].text)) {
+      lines.push(tokens[i].text);
+      i++;
+    }
+    i--;
+    const hasHeader = lines.length > 1 && TABLE_SEPARATOR_RE.test(lines[1]);
+    grouped.push({
+      type: 'table',
+      header: hasHeader ? splitTableCells(lines[0]) : null,
+      rows: lines.slice(hasHeader ? 2 : 0).map(splitTableCells),
+    });
+  }
+  return grouped;
+}
+
+// Escapes first, then turns `code` and **bold** spans into markup.
+function renderInlineMarkdown(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
+function renderTableToken(t) {
+  const cells = (row, tag) => row.map(c => `<${tag}>${renderInlineMarkdown(c)}</${tag}>`).join('');
+  const head = t.header ? `<thead><tr>${cells(t.header, 'th')}</tr></thead>` : '';
+  const body = t.rows.map(r => `<tr>${cells(r, 'td')}</tr>`).join('');
+  return `<div class="md-table-wrap"><table class="md-table">${head}<tbody>${body}</tbody></table></div>`;
+}
+
 function renderMarkdownTokens(tokens) {
   const shown = tokens.slice(0, MAX_RENDERED_TOKENS);
   const html = shown.map(t => {
@@ -55,6 +106,7 @@ function renderMarkdownTokens(tokens) {
       case 'detail':
       case 'since': return `<p class="md-detail">${esc(t.text)}</p>`;
       case 'blank': return '<div class="md-gap"></div>';
+      case 'table': return renderTableToken(t);
       default: return `<p class="md-text">${esc(t.text)}</p>`;
     }
   }).join('');
@@ -118,7 +170,7 @@ function initFilesViewer(openBtn) {
     body.innerHTML = '<p class="placeholder">Loading...</p>';
     try {
       const md = await githubFetch(`docs/${path}`);
-      body.innerHTML = `<div class="md-body">${renderMarkdownTokens(tokenizeMarkdown(md))}</div>`;
+      body.innerHTML = `<div class="md-body">${renderMarkdownTokens(groupTableTokens(tokenizeMarkdown(md)))}</div>`;
     } catch (err) {
       body.innerHTML = `<p class="placeholder">開けませんでした (${esc(err.message)})</p>`;
     }

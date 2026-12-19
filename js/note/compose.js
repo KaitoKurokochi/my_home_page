@@ -192,6 +192,8 @@ function renderNoteUI() {
     <div id="note-label-bar" class="note-label-bar"></div>
     <div id="note-project-bar" class="note-project-bar hidden"></div>
     <form id="note-form" class="note-form" autocomplete="off">
+      <div id="note-role-bar" class="note-role-bar"></div>
+      <div id="note-due-bar" class="note-due-bar hidden"></div>
       <div id="note-mention-badge" class="note-mention-badge hidden"></div>
       <textarea
         id="note-input"
@@ -200,11 +202,9 @@ function renderNoteUI() {
         rows="4"
       ></textarea>
       <div class="note-form-footer">
-        <div id="note-role-bar" class="note-role-bar"></div>
         <span id="note-status" class="note-status"></span>
         <button type="submit" class="note-submit">Save</button>
       </div>
-      <div id="note-due-bar" class="note-due-bar hidden"></div>
     </form>
     <div id="note-list" class="note-list"></div>
   `;

@@ -31,19 +31,13 @@
   color: #9aa0a6;
 }
 
-/* Only the role bar and the Save button share this row; the role bar shrinks to the
-   space the fixed-width button leaves, so nothing here can overflow or reflow (#914). */
+/* Holds only the fixed-width Save button (the error bubble is absolute), so saving
+   never reflows the form (#914). */
 .note-form-footer {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  justify-content: flex-end;
   max-width: 720px;
-}
-
-.note-form-footer .note-role-bar {
-  flex: 1 1 auto;
-  min-width: 0;
 }
 
 .note-form-footer .note-submit {
@@ -558,18 +552,6 @@
   background: #e6f4ea;
   color: #137333;
   font-weight: 600;
-}
-
-/* In the footer the pills split the role bar's width evenly, never above their natural size. */
-.note-form-footer .note-role-bar { gap: 4px; }
-
-.note-form-footer .note-role-pill {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 44px;
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
 }
 
 /* ── Due bar (Todo only) ──────────────────────────────────────────────────────*/

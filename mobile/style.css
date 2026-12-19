@@ -145,6 +145,28 @@ body {
   font-weight: 600;
 }
 
+/* Project buttons under the labels: dashed like desktop's, since they insert text rather than select. */
+.project-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.project-row.hidden { display: none; }
+
+.project-pill {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px dashed #c7c7cc;
+  background: #fff;
+  font-size: 0.8rem;
+  color: #3c3c43;
+  cursor: pointer;
+}
+
+.project-pill:active { background: #f2f2f7; }
+
 /* Role pills */
 .role-row {
   display: flex;

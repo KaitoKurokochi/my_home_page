@@ -68,51 +68,16 @@ function renderLabelBar() {
   updateNoteTemplate();
 }
 
-// ── Project bar (#855) ────────────────────────────────────────────────────────
-// The selected department's active projects; clicking one puts "Project: " at the head of the
-// note. It is only a hint for agent-scripts' Todo distribution, which still decides the subsection.
+// ── Project bar (shared/project-buttons.js) ──────────────────────────────────
 
-// Every prefix a button has offered (any label), so a pick after switching labels still swaps.
-const shownProjectPrefixes = new Set();
-
-// "Yakyu-Gakkai (野球学会)" -> "Yakyu-Gakkai: " (the trailing parenthetical is only a gloss).
-function projectPrefix(name) {
-  return name.replace(/\s*[（(][^（()）]*[)）]\s*$/, '') + ': ';
-}
-
-async function renderProjectBar() {
+function renderProjectBar() {
   const bar = document.getElementById('note-project-bar');
-  if (!bar) return;
-  const label = selectedLabel;
-  const key = label ? departmentKeyForLabel(label) : null;
-  const subsectionProjects = key ? await fetchDepartmentProjectNames(key) : [];
-  if (label !== selectedLabel) return;  // the label changed while fetching; that render wins
-  const extras = key ? departmentExtraProjectButtons(key) : [];
-  const projects = [...new Set([...subsectionProjects, ...extras])];
-
-  bar.innerHTML = '';
-  bar.classList.toggle('hidden', projects.length === 0);
-  projects.forEach(name => shownProjectPrefixes.add(projectPrefix(name)));
-  projects.forEach((name) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'note-project-btn';
-    btn.textContent = name;
-    btn.addEventListener('click', () => setProjectPrefix(name));
-    bar.appendChild(btn);
-  });
-}
-
-// Only a prefix of a shown button is replaced, so ordinary text like "Note: …" is never eaten.
-function setProjectPrefix(name) {
   const textarea = document.getElementById('note-input');
-  if (!textarea) return;
-  const current = [...shownProjectPrefixes].find(p => textarea.value.startsWith(p));
-  const rest = current ? textarea.value.slice(current.length) : textarea.value;
-  textarea.value = projectPrefix(name) + rest;
-  textarea.focus();
-  textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-  renderDueBar();
+  if (!bar || !textarea) return;
+  renderProjectButtons(bar, textarea, selectedLabel, {
+    buttonClass: 'note-project-btn', refocus: true,
+    isCurrentLabel: label => label === selectedLabel, onPick: renderDueBar,
+  });
 }
 
 // ── Role bar ──────────────────────────────────────────────────────────────────
@@ -151,37 +116,11 @@ function renderDueBar() {
   });
 }
 
-// ── Label-specific templates ──────────────────────────────────────────────────
-// isBookLabel/isVideoLabel/BOOKS_*/VIDEO_*/ALL_TEMPLATES come from
-// shared/note-labels.js. getBookTemplate/getVideoTemplate stay local since
-// mobile's version also treats the Journal role as a Todo-template trigger
-// and desktop's doesn't — not merged since it's unclear which is intended.
+// ── Label-specific templates (shared/note-labels.js) ─────────────────────────
 
-function getBookTemplate() {
-  return (selectedRoles.has('Todo'))
-    ? BOOKS_TODO_TEMPLATE : BOOKS_DONE_TEMPLATE;
-}
-
-function getVideoTemplate() {
-  return (selectedRoles.has('Todo'))
-    ? VIDEO_TODO_TEMPLATE : VIDEO_DONE_TEMPLATE;
-}
-
-// Inserts or swaps the appropriate template in the textarea based on the
-// current label and role.  Only acts when the textarea is empty or still holds
-// an unmodified template (i.e. the user hasn't started typing yet).
 function updateNoteTemplate() {
   const textarea = document.getElementById('note-input');
-  if (!textarea) return;
-  if (isBookLabel(selectedLabel)) {
-    const tpl = getBookTemplate();
-    if (!textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value)) textarea.value = tpl;
-  } else if (isVideoLabel(selectedLabel)) {
-    const tpl = getVideoTemplate();
-    if (!textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value)) textarea.value = tpl;
-  } else {
-    if (ALL_TEMPLATES.includes(textarea.value)) textarea.value = '';
-  }
+  if (textarea) applyNoteTemplate(textarea, selectedLabel, selectedRoles);
 }
 
 // ── Note UI ───────────────────────────────────────────────────────────────────

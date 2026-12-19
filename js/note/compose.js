@@ -216,19 +216,17 @@ function renderNoteUI() {
 
   document.getElementById('note-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const text   = document.getElementById('note-input').value.trim();
-    const status = document.getElementById('note-status');
+    const text = document.getElementById('note-input').value.trim();
+    const btn  = document.querySelector('#note-form .note-submit');
 
     if (!selectedLabel) {
-      status.textContent = 'Please select a label.';
-      status.className = 'note-status note-status--err';
-      setTimeout(() => { status.textContent = ''; status.className = 'note-status'; }, 3000);
+      showNoteError('Please select a label.');
       return;
     }
     if (!text && !selectedRoles.has('Done')) return;
 
-    status.textContent = 'Saving...';
-    status.className = 'note-status';
+    clearNoteError();
+    showSaveButtonSaving(btn);
 
     const newTitle = buildTitle(selectedLabel, [...selectedRoles]);
 
@@ -243,17 +241,12 @@ function renderNoteUI() {
         document.getElementById('note-input').value = '';
         selectedRoles.clear();
         renderRoleBar();
-        status.textContent = 'Updated.';
-        status.className = 'note-status note-status--ok';
+        showSaveButtonSaved(btn);
         if (editItem && editItem.parentNode) editItem.replaceWith(buildNoteItem(updated));
       } catch (err) {
-        status.textContent = `Failed: ${err.message}`;
-        status.className = 'note-status note-status--err';
+        resetSaveButton(btn);
+        showNoteError(`Failed: ${err.message}`);
       }
-      setTimeout(() => {
-        const s = document.getElementById('note-status');
-        if (s) { s.textContent = ''; s.className = 'note-status'; }
-      }, 4000);
       return;
     }
 
@@ -281,7 +274,10 @@ function renderNoteUI() {
         body: JSON.stringify({ title: newTitle, body, labels: ['note'] }),
       });
 
-      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
+      if (res.status === 401) {  // fetchGithubApi() already showed the token setup
+        resetSaveButton(btn);
+        return;
+      }
       if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
 
       const created = await res.json();
@@ -290,8 +286,7 @@ function renderNoteUI() {
       renderDueBar();
       currentMention = null;
       renderMentionBadge();
-      status.textContent = 'Saved.';
-      status.className = 'note-status note-status--ok';
+      showSaveButtonSaved(btn);
 
       const list = document.getElementById('note-list');
       if (list) {
@@ -300,14 +295,31 @@ function renderNoteUI() {
         list.prepend(buildNoteItem(created));
       }
     } catch (err) {
-      status.textContent = `Failed: ${err.message}`;
-      status.className = 'note-status note-status--err';
+      resetSaveButton(btn);
+      showNoteError(`Failed: ${err.message}`);
     }
-
-    setTimeout(() => {
-      const s = document.getElementById('note-status');
-      if (s) { s.textContent = ''; s.className = 'note-status'; }
-    }, 4000);
   });
+}
+
+// One line under the footer, overlaid on the form's bottom margin so it never moves
+// the layout; a long message is cut with an ellipsis and shown in full on hover.
+let noteErrorTimer = null;
+const NOTE_ERROR_MS = 6000;
+
+function showNoteError(message) {
+  const status = document.getElementById('note-status');
+  if (!status) return;
+  clearTimeout(noteErrorTimer);
+  status.textContent = message;
+  status.title = message;
+  noteErrorTimer = setTimeout(clearNoteError, NOTE_ERROR_MS);
+}
+
+function clearNoteError() {
+  clearTimeout(noteErrorTimer);
+  const status = document.getElementById('note-status');
+  if (!status) return;
+  status.textContent = '';
+  status.title = '';
 }
 

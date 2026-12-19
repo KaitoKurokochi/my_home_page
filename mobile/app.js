@@ -259,9 +259,8 @@ function renderForm() {
     if ((!text && !selectedRoles.has('Done')) || !selectedLabel) return;
 
     const btn = document.querySelector('.submit-btn');
-    btn.disabled = true;
-    status.textContent = 'Saving...';
-    status.className = 'form-status';
+    status.textContent = '';
+    showSaveButtonSaving(btn);
 
     const refLine  = currentMention ? (() => {
       // Strip both "(#NNN)" and "(#NNN, label_key)" suffixes from the title.
@@ -286,7 +285,10 @@ function renderForm() {
         },
         body: JSON.stringify({ title, body, labels: ['note'] }),
       });
-      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
+      if (res.status === 401) {  // fetchGithubApi() already showed the token setup
+        resetSaveButton(btn);
+        return;
+      }
       if (!res.ok) throw new Error(`${res.status}`);
 
       document.getElementById('note-input').value = '';
@@ -295,15 +297,13 @@ function renderForm() {
       renderMentionBadge();
       roleRow.querySelectorAll('.role-pill').forEach(p => p.classList.remove('selected'));
       renderDueRow();
-      status.textContent = 'Saved ✓';
-      status.className = 'form-status ok';
+      showSaveButtonSaved(btn);
       notesLoaded = false;
     } catch (err) {
+      resetSaveButton(btn);
       status.textContent = `Error: ${err.message}`;
-      status.className = 'form-status err';
-    } finally {
-      btn.disabled = false;
-      setTimeout(() => { const s = document.getElementById('form-status'); if (s) { s.textContent = ''; s.className = 'form-status'; } }, 4000);
+      status.title = status.textContent;
+      setTimeout(() => { status.textContent = ''; status.title = ''; }, 6000);
     }
   });
 }

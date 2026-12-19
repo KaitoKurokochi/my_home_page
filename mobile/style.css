@@ -279,15 +279,17 @@ body {
 .submit-btn:active { opacity: 0.75; }
 .submit-btn:disabled { background: #8e8e93; }
 
+/* Errors only (the Save button shows saving/saved); one fixed-height line so it never reflows (#914). */
 .form-status {
   font-size: 0.85rem;
   text-align: center;
-  min-height: 20px;
-  color: #636366;
+  height: 20px;
+  line-height: 20px;
+  color: #ff3b30;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-.form-status.ok  { color: #34c759; }
-.form-status.err { color: #ff3b30; }
 
 /* ── Notes panel ─────────────────────────────────────────────────────────────*/
 

@@ -68,51 +68,16 @@ function renderLabelBar() {
   updateNoteTemplate();
 }
 
-// ── Project bar (#855) ────────────────────────────────────────────────────────
-// The selected department's active projects; clicking one puts "Project: " at the head of the
-// note. It is only a hint for agent-scripts' Todo distribution, which still decides the subsection.
+// ── Project bar (shared/project-buttons.js) ──────────────────────────────────
 
-// Every prefix a button has offered (any label), so a pick after switching labels still swaps.
-const shownProjectPrefixes = new Set();
-
-// "Yakyu-Gakkai (野球学会)" -> "Yakyu-Gakkai: " (the trailing parenthetical is only a gloss).
-function projectPrefix(name) {
-  return name.replace(/\s*[（(][^（()）]*[)）]\s*$/, '') + ': ';
-}
-
-async function renderProjectBar() {
+function renderProjectBar() {
   const bar = document.getElementById('note-project-bar');
-  if (!bar) return;
-  const label = selectedLabel;
-  const key = label ? departmentKeyForLabel(label) : null;
-  const subsectionProjects = key ? await fetchDepartmentProjectNames(key) : [];
-  if (label !== selectedLabel) return;  // the label changed while fetching; that render wins
-  const extras = key ? departmentExtraProjectButtons(key) : [];
-  const projects = [...new Set([...subsectionProjects, ...extras])];
-
-  bar.innerHTML = '';
-  bar.classList.toggle('hidden', projects.length === 0);
-  projects.forEach(name => shownProjectPrefixes.add(projectPrefix(name)));
-  projects.forEach((name) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'note-project-btn';
-    btn.textContent = name;
-    btn.addEventListener('click', () => setProjectPrefix(name));
-    bar.appendChild(btn);
-  });
-}
-
-// Only a prefix of a shown button is replaced, so ordinary text like "Note: …" is never eaten.
-function setProjectPrefix(name) {
   const textarea = document.getElementById('note-input');
-  if (!textarea) return;
-  const current = [...shownProjectPrefixes].find(p => textarea.value.startsWith(p));
-  const rest = current ? textarea.value.slice(current.length) : textarea.value;
-  textarea.value = projectPrefix(name) + rest;
-  textarea.focus();
-  textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-  renderDueBar();
+  if (!bar || !textarea) return;
+  renderProjectButtons(bar, textarea, selectedLabel, {
+    buttonClass: 'note-project-btn', refocus: true,
+    isCurrentLabel: label => label === selectedLabel, onPick: renderDueBar,
+  });
 }
 
 // ── Role bar ──────────────────────────────────────────────────────────────────
@@ -151,37 +116,11 @@ function renderDueBar() {
   });
 }
 
-// ── Label-specific templates ──────────────────────────────────────────────────
-// isBookLabel/isVideoLabel/BOOKS_*/VIDEO_*/ALL_TEMPLATES come from
-// shared/note-labels.js. getBookTemplate/getVideoTemplate stay local since
-// mobile's version also treats the Journal role as a Todo-template trigger
-// and desktop's doesn't — not merged since it's unclear which is intended.
+// ── Label-specific templates (shared/note-labels.js) ─────────────────────────
 
-function getBookTemplate() {
-  return (selectedRoles.has('Todo'))
-    ? BOOKS_TODO_TEMPLATE : BOOKS_DONE_TEMPLATE;
-}
-
-function getVideoTemplate() {
-  return (selectedRoles.has('Todo'))
-    ? VIDEO_TODO_TEMPLATE : VIDEO_DONE_TEMPLATE;
-}
-
-// Inserts or swaps the appropriate template in the textarea based on the
-// current label and role.  Only acts when the textarea is empty or still holds
-// an unmodified template (i.e. the user hasn't started typing yet).
 function updateNoteTemplate() {
   const textarea = document.getElementById('note-input');
-  if (!textarea) return;
-  if (isBookLabel(selectedLabel)) {
-    const tpl = getBookTemplate();
-    if (!textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value)) textarea.value = tpl;
-  } else if (isVideoLabel(selectedLabel)) {
-    const tpl = getVideoTemplate();
-    if (!textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value)) textarea.value = tpl;
-  } else {
-    if (ALL_TEMPLATES.includes(textarea.value)) textarea.value = '';
-  }
+  if (textarea) applyNoteTemplate(textarea, selectedLabel, selectedRoles);
 }
 
 // ── Note UI ───────────────────────────────────────────────────────────────────
@@ -192,6 +131,8 @@ function renderNoteUI() {
     <div id="note-label-bar" class="note-label-bar"></div>
     <div id="note-project-bar" class="note-project-bar hidden"></div>
     <form id="note-form" class="note-form" autocomplete="off">
+      <div id="note-role-bar" class="note-role-bar"></div>
+      <div id="note-due-bar" class="note-due-bar hidden"></div>
       <div id="note-mention-badge" class="note-mention-badge hidden"></div>
       <textarea
         id="note-input"
@@ -200,11 +141,9 @@ function renderNoteUI() {
         rows="4"
       ></textarea>
       <div class="note-form-footer">
-        <div id="note-role-bar" class="note-role-bar"></div>
         <span id="note-status" class="note-status"></span>
         <button type="submit" class="note-submit">Save</button>
       </div>
-      <div id="note-due-bar" class="note-due-bar hidden"></div>
     </form>
     <div id="note-list" class="note-list"></div>
   `;
@@ -216,19 +155,17 @@ function renderNoteUI() {
 
   document.getElementById('note-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const text   = document.getElementById('note-input').value.trim();
-    const status = document.getElementById('note-status');
+    const text = document.getElementById('note-input').value.trim();
+    const btn  = document.querySelector('#note-form .note-submit');
 
     if (!selectedLabel) {
-      status.textContent = 'Please select a label.';
-      status.className = 'note-status note-status--err';
-      setTimeout(() => { status.textContent = ''; status.className = 'note-status'; }, 3000);
+      showNoteError('Please select a label.');
       return;
     }
     if (!text && !selectedRoles.has('Done')) return;
 
-    status.textContent = 'Saving...';
-    status.className = 'note-status';
+    clearNoteError();
+    showSaveButtonSaving(btn);
 
     const newTitle = buildTitle(selectedLabel, [...selectedRoles]);
 
@@ -243,17 +180,12 @@ function renderNoteUI() {
         document.getElementById('note-input').value = '';
         selectedRoles.clear();
         renderRoleBar();
-        status.textContent = 'Updated.';
-        status.className = 'note-status note-status--ok';
+        showSaveButtonSaved(btn);
         if (editItem && editItem.parentNode) editItem.replaceWith(buildNoteItem(updated));
       } catch (err) {
-        status.textContent = `Failed: ${err.message}`;
-        status.className = 'note-status note-status--err';
+        resetSaveButton(btn);
+        showNoteError(`Failed: ${err.message}`);
       }
-      setTimeout(() => {
-        const s = document.getElementById('note-status');
-        if (s) { s.textContent = ''; s.className = 'note-status'; }
-      }, 4000);
       return;
     }
 
@@ -281,7 +213,10 @@ function renderNoteUI() {
         body: JSON.stringify({ title: newTitle, body, labels: ['note'] }),
       });
 
-      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
+      if (res.status === 401) {  // fetchGithubApi() already showed the token setup
+        resetSaveButton(btn);
+        return;
+      }
       if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
 
       const created = await res.json();
@@ -290,8 +225,7 @@ function renderNoteUI() {
       renderDueBar();
       currentMention = null;
       renderMentionBadge();
-      status.textContent = 'Saved.';
-      status.className = 'note-status note-status--ok';
+      showSaveButtonSaved(btn);
 
       const list = document.getElementById('note-list');
       if (list) {
@@ -300,14 +234,31 @@ function renderNoteUI() {
         list.prepend(buildNoteItem(created));
       }
     } catch (err) {
-      status.textContent = `Failed: ${err.message}`;
-      status.className = 'note-status note-status--err';
+      resetSaveButton(btn);
+      showNoteError(`Failed: ${err.message}`);
     }
-
-    setTimeout(() => {
-      const s = document.getElementById('note-status');
-      if (s) { s.textContent = ''; s.className = 'note-status'; }
-    }, 4000);
   });
+}
+
+// One line under the footer, overlaid on the form's bottom margin so it never moves
+// the layout; a long message is cut with an ellipsis and shown in full on hover.
+let noteErrorTimer = null;
+const NOTE_ERROR_MS = 6000;
+
+function showNoteError(message) {
+  const status = document.getElementById('note-status');
+  if (!status) return;
+  clearTimeout(noteErrorTimer);
+  status.textContent = message;
+  status.title = message;
+  noteErrorTimer = setTimeout(clearNoteError, NOTE_ERROR_MS);
+}
+
+function clearNoteError() {
+  clearTimeout(noteErrorTimer);
+  const status = document.getElementById('note-status');
+  if (!status) return;
+  status.textContent = '';
+  status.title = '';
 }
 

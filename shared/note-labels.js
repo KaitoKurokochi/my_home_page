@@ -43,3 +43,23 @@ const VIDEO_TODO_TEMPLATE  = 'タイトル: \nメモ: \n';
 const VIDEO_TEMPLATES = [VIDEO_DONE_TEMPLATE, VIDEO_TODO_TEMPLATE];
 
 const ALL_TEMPLATES = [...BOOKS_TEMPLATES, ...VIDEO_TEMPLATES];
+
+// Todo gets the short "to do" template; any other role, or none, gets the "done" one.
+function noteTemplateFor(label, roles) {
+  const isTodo = roles.has('Todo');
+  if (isBookLabel(label))  return isTodo ? BOOKS_TODO_TEMPLATE : BOOKS_DONE_TEMPLATE;
+  if (isVideoLabel(label)) return isTodo ? VIDEO_TODO_TEMPLATE : VIDEO_DONE_TEMPLATE;
+  return null;
+}
+
+// Only rewrites a textarea that is empty or still holds an unmodified template,
+// so text the user has typed is never replaced.
+function applyNoteTemplate(textarea, label, roles) {
+  const tpl = noteTemplateFor(label, roles);
+  const untouched = !textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value);
+  if (tpl) {
+    if (untouched) textarea.value = tpl;
+  } else if (ALL_TEMPLATES.includes(textarea.value)) {
+    textarea.value = '';
+  }
+}

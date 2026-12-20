@@ -197,6 +197,13 @@
   white-space: nowrap;
 }
 
+/* PL/MLB: a played game's one-line score and an upcoming one's two-line kickoff get the same
+   row height, so the results and fixtures columns stay aligned row by row (#913). */
+.sports-result-chip--fixed-height {
+  box-sizing: border-box;
+  height: 34px;
+}
+
 .sports-result-chip .sports-team-logo {
   width: 24px;
   height: 24px;

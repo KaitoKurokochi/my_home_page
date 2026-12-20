@@ -57,37 +57,27 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 let currentMention = null;
 
-// guessLabel/isBookLabel/isVideoLabel/BOOKS_*/VIDEO_*/ALL_TEMPLATES come from
-// ../shared/note-labels.js. getBookTemplate/getVideoTemplate stay local since
-// this side also treats the Journal role as a Todo-template trigger and
-// desktop's doesn't — not merged since it's unclear which is intended.
-
-// ── Label-specific templates ──────────────────────────────────────────────────
-
-function getBookTemplate() {
-  return (selectedRoles.has('Todo') || selectedRoles.has('Journal'))
-    ? BOOKS_TODO_TEMPLATE : BOOKS_DONE_TEMPLATE;
-}
-
-function getVideoTemplate() {
-  return (selectedRoles.has('Todo') || selectedRoles.has('Journal'))
-    ? VIDEO_TODO_TEMPLATE : VIDEO_DONE_TEMPLATE;
-}
+// ── Label-specific templates (../shared/note-labels.js) ──────────────────────
 
 function updateNoteTemplate() {
   const textarea = document.getElementById('note-input');
-  if (!textarea) return;
-  if (isBookLabel(selectedLabel)) {
-    const tpl = getBookTemplate();
-    if (!textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value)) textarea.value = tpl;
-  } else if (isVideoLabel(selectedLabel)) {
-    const tpl = getVideoTemplate();
-    if (!textarea.value.trim() || ALL_TEMPLATES.includes(textarea.value)) textarea.value = tpl;
-  } else {
-    if (ALL_TEMPLATES.includes(textarea.value)) textarea.value = '';
-  }
+  if (textarea) applyNoteTemplate(textarea, selectedLabel, selectedRoles);
 }
 
+// ── Project row (../shared/project-buttons.js) ───────────────────────────────
+
+function renderProjectRow() {
+  const row = document.getElementById('project-row');
+  const textarea = document.getElementById('note-input');
+  if (!row || !textarea) return;
+  // No refocus: focusing the textarea would pop up the phone keyboard over the buttons.
+  renderProjectButtons(row, textarea, selectedLabel, {
+    buttonClass: 'project-pill', refocus: false,
+    isCurrentLabel: label => label === selectedLabel, onPick: renderDueRow,
+  });
+}
+
+// Also used by location.js, which may run before the form exists.
 function selectLabelPill(name) {
   selectedLabel = name;
   const labelRow = document.getElementById('label-row');
@@ -98,6 +88,8 @@ function selectLabelPill(name) {
   labelRow.querySelectorAll('.label-pill').forEach(p => {
     p.classList.toggle('selected', p.textContent.trim() === name);
   });
+  renderProjectRow();
+  updateNoteTemplate();
 }
 
 function setMention(item) {
@@ -179,6 +171,7 @@ function renderForm() {
       <div>
         <p class="section-title">Label</p>
         <div class="label-row" id="label-row"></div>
+        <div class="project-row hidden" id="project-row"></div>
       </div>
 
       <div>
@@ -209,10 +202,8 @@ function renderForm() {
     pill.textContent = l;
     pill.dataset.label = l;
     pill.addEventListener('click', () => {
-      selectedLabel = l;
       window.labelTouchedByUser = true;
-      labelRow.querySelectorAll('.label-pill').forEach(p => p.classList.toggle('selected', p.textContent === l));
-      updateNoteTemplate();
+      selectLabelPill(l);
     });
     labelRow.appendChild(pill);
   }
@@ -242,6 +233,8 @@ function renderForm() {
     roleRow.appendChild(pill);
   });
 
+  renderProjectRow();
+  updateNoteTemplate();
   renderDueRow();
   document.getElementById('note-input').addEventListener('input', renderDueRow);
 
@@ -254,14 +247,16 @@ function renderForm() {
 
   document.getElementById('note-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const text   = document.getElementById('note-input').value.trim();
-    const status = document.getElementById('form-status');
-    if ((!text && !selectedRoles.has('Done')) || !selectedLabel) return;
+    const text = document.getElementById('note-input').value.trim();
+    if (!selectedLabel) {
+      showFormError('Please select a label.');
+      return;
+    }
+    if (!text && !selectedRoles.has('Done')) return;
 
     const btn = document.querySelector('.submit-btn');
-    btn.disabled = true;
-    status.textContent = 'Saving...';
-    status.className = 'form-status';
+    clearFormError();
+    showSaveButtonSaving(btn);
 
     const refLine  = currentMention ? (() => {
       // Strip both "(#NNN)" and "(#NNN, label_key)" suffixes from the title.
@@ -286,26 +281,44 @@ function renderForm() {
         },
         body: JSON.stringify({ title, body, labels: ['note'] }),
       });
-      if (res.status === 401) return;  // fetchGithubApi() already showed the token setup
+      if (res.status === 401) {  // fetchGithubApi() already showed the token setup
+        resetSaveButton(btn);
+        return;
+      }
       if (!res.ok) throw new Error(`${res.status}`);
 
+      // Roles stay selected (as on desktop) so several Todos can be written in a row.
       document.getElementById('note-input').value = '';
-      selectedRoles.clear();
       currentMention = null;
       renderMentionBadge();
-      roleRow.querySelectorAll('.role-pill').forEach(p => p.classList.remove('selected'));
       renderDueRow();
-      status.textContent = 'Saved ✓';
-      status.className = 'form-status ok';
+      showSaveButtonSaved(btn);
       notesLoaded = false;
     } catch (err) {
-      status.textContent = `Error: ${err.message}`;
-      status.className = 'form-status err';
-    } finally {
-      btn.disabled = false;
-      setTimeout(() => { const s = document.getElementById('form-status'); if (s) { s.textContent = ''; s.className = 'form-status'; } }, 4000);
+      resetSaveButton(btn);
+      showFormError(`Error: ${err.message}`);
     }
   });
+}
+
+let formErrorTimer = null;
+const FORM_ERROR_MS = 6000;
+
+function showFormError(message) {
+  const status = document.getElementById('form-status');
+  if (!status) return;
+  clearTimeout(formErrorTimer);
+  status.textContent = message;
+  status.title = message;
+  formErrorTimer = setTimeout(clearFormError, FORM_ERROR_MS);
+}
+
+function clearFormError() {
+  clearTimeout(formErrorTimer);
+  const status = document.getElementById('form-status');
+  if (!status) return;
+  status.textContent = '';
+  status.title = '';
 }
 
 // ── Notes list ────────────────────────────────────────────────────────────────

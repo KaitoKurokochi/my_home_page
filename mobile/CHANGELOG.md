@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Due quick buttons (今日まで / 明日まで / 今週中 / 来週まで) under the Role row when the Todo role is selected; tapping one prefixes the note with that deadline phrase (#854)
 - Files button under the form opens a popup to browse and read the markdown mirrored from `~/docs` (folder navigation, formatted rendering) (#415)
 - Files viewer renders markdown `| … |` tables as tables (header row, `code`/**bold** in cells, sideways scroll for wide tables) (#894)
+- Project buttons under the labels, as on desktop: tapping one puts "Name: " at the head of the note (#915)
+- "Please select a label." when saving with no label, instead of doing nothing (#915)
+
+### Changed
+- The Save button itself shows Saving... / Saved; the line under it is for errors only, one fixed-height line (#914)
+- The selected role stays selected after saving, as on desktop (#915)
+- Book/video templates: only the Todo role gets the "to do" template; Journal now gets the "done" one, as on desktop (#915)
 
 ## [1.5.0] - 2026-09-23
 

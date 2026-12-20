@@ -145,6 +145,28 @@ body {
   font-weight: 600;
 }
 
+/* Project buttons under the labels: dashed like desktop's, since they insert text rather than select. */
+.project-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.project-row.hidden { display: none; }
+
+.project-pill {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px dashed #c7c7cc;
+  background: #fff;
+  font-size: 0.8rem;
+  color: #3c3c43;
+  cursor: pointer;
+}
+
+.project-pill:active { background: #f2f2f7; }
+
 /* Role pills */
 .role-row {
   display: flex;
@@ -279,15 +301,17 @@ body {
 .submit-btn:active { opacity: 0.75; }
 .submit-btn:disabled { background: #8e8e93; }
 
+/* Errors only (the Save button shows saving/saved); one fixed-height line so it never reflows (#914). */
 .form-status {
   font-size: 0.85rem;
   text-align: center;
-  min-height: 20px;
-  color: #636366;
+  height: 20px;
+  line-height: 20px;
+  color: #ff3b30;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-.form-status.ok  { color: #34c759; }
-.form-status.err { color: #ff3b30; }
 
 /* ── Notes panel ─────────────────────────────────────────────────────────────*/
 

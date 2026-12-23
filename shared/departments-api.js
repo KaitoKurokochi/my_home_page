@@ -33,6 +33,11 @@ function departmentExtraProjectButtons(departmentKey) {
   return Array.isArray(hit && hit.project_buttons) ? hit.project_buttons : [];
 }
 
+// Call after fetchDepartmentLabels(); falls back to DEPARTMENTS_FALLBACK (already keys) if that failed.
+function knownDepartmentKeys() {
+  return _departmentList.length ? _departmentList.map(d => d.key) : DEPARTMENTS_FALLBACK;
+}
+
 // Fetches once (cached after). Callers needing the labels synchronously (renderLabelBar, etc.)
 // await this once during page init, then read getLabels() (each side's own cache-reader).
 async function fetchDepartmentLabels() {

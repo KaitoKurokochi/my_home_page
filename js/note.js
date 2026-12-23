@@ -33,6 +33,7 @@ async function initNote() {
   }
   if (getToken()) {
     await fetchDepartmentLabels();
+    prefetchAllDepartmentProjectNames(knownDepartmentKeys());
     renderNoteUI();
     loadNotes();
   } else {

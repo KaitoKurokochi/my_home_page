@@ -191,3 +191,37 @@
   font-size: 0.7rem;
 }
 
+
+/* ── Wake-up check (right of the calendar) ─────────────────────────────────── */
+.right-col-widgets {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.wake-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e8eaed;
+  border-radius: 10px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: #3c4043;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.wake-check:hover { background: #f1f3f4; }
+.wake-check:disabled { opacity: 0.6; cursor: default; }
+.wake-check.hidden { display: none; }
+.wake-check-box { font-size: 1rem; line-height: 1; }
+.wake-check.checked { border-color: #34a853; }
+.wake-check.checked .wake-check-box { color: #34a853; }
+.wake-check-streak {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #e94560;
+}

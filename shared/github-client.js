@@ -73,6 +73,36 @@ async function githubFetchRaw(path, options = {}) {
   return res.text();
 }
 
+// Read-modify-write of a JSON file: transform(existing) gets {} when the file doesn't exist yet and
+// returns the object to write. Retries once on 409 (stale sha), re-reading so the transform sees the
+// other writer's change — so transform must set state, not toggle it. Returns the new sha; throws on failure.
+async function updateJsonFile(path, transform, message) {
+  const url = `https://api.github.com/repos/${GITHUB_OWNER}/${NOTES_REPO}/contents/${path}`;
+  const headers = { ...githubHeaders(), 'Content-Type': 'application/json' };
+
+  async function attempt() {
+    const getRes = await fetchGithubApi(url, { headers, cache: 'no-store' });
+    let sha = null;
+    let existing = {};
+    if (getRes.ok) {
+      const meta = await getRes.json();
+      sha = meta.sha;
+      existing = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, '')))));
+    } else if (getRes.status !== 404) {
+      return getRes;
+    }
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(transform(existing), null, 2) + '\n')));
+    const body = { message, content: encoded };
+    if (sha) body.sha = sha;
+    return fetchGithubApi(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+  }
+
+  let res = await attempt();
+  if (res.status === 409) res = await attempt();
+  if (!res.ok) throw Object.assign(new Error(`${res.status} ${path}`), { status: res.status });
+  return (await res.json()).content.sha;
+}
+
 // ── HTML escape ───────────────────────────────────────────────────────────────
 
 function esc(str) {

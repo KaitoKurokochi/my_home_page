@@ -13,6 +13,10 @@ function projectPrefix(name) {
 // isCurrentLabel(label) drops a slow fetch for a label the user has since switched away from.
 async function renderProjectButtons(container, textarea, label, { buttonClass, refocus, isCurrentLabel, onPick }) {
   const key = label ? departmentKeyForLabel(label) : null;
+  // Cleared before the await so the previous label's buttons never linger while a fetch is
+  // pending; a cached fetch resumes before the next paint, so this does not flicker.
+  container.innerHTML = '';
+  container.classList.add('hidden');
   const subsectionProjects = key ? await fetchDepartmentProjectNames(key) : [];
   if (!isCurrentLabel(label)) return;
   const extras = key ? departmentExtraProjectButtons(key) : [];

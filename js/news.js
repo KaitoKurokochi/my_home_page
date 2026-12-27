@@ -1,5 +1,5 @@
 // ── News Card Grid ─────────────────────────────────────────────────────────────
-// Reads news.json (articles) and renders curated article cards in a 4-column grid.
+// Reads news.json (articles: Nikkei's overall access ranking, top 8) and renders cards in a 4-column grid.
 
 function timeAgo(isoString) {
   if (!isoString) return '';
@@ -48,7 +48,8 @@ function renderNewsGrid(data) {
 
     const topic = document.createElement('div');
     topic.className = 'news-card-topic';
-    topic.textContent = article.topic || '';
+    // `topic` is the pre-#946 news.json (one pick per topic), still served until agent-scripts deploys.
+    topic.textContent = article.rank ? `${article.rank}位` : (article.topic || '');
 
     const title = document.createElement('div');
     title.className = 'news-card-title';

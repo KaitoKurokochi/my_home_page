@@ -45,30 +45,12 @@ async function pullSync() {
 async function pushSync() {
   if (!getToken()) return;
   const rolesRaw = localStorage.getItem(NOTE_ROLES_KEY);
-
-  async function attempt() {
-    const getRes = await fetchGithubApi(SYNC_API, { headers: _syncHeaders() });
-    let sha = null;
-    let existing = {};
-    if (getRes.ok) {
-      const data = await getRes.json();
-      sha = data.sha;
-      existing = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
-    }
-    const payload = { ...existing };
-    if (rolesRaw !== null) payload.roles = JSON.parse(rolesRaw);
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2) + '\n')));
-    const body = { message: 'sync', content: encoded };
-    if (sha) body.sha = sha;
-    return fetchGithubApi(SYNC_API, { method: 'PUT', headers: _syncHeaders(), body: JSON.stringify(body) });
-  }
-
   try {
-    let res = await attempt();
-    if (res.status === 409) res = await attempt(); // stale sha race — retry once with a fresh fetch+merge
-    if (res.ok) {
-      const data = await res.json();
-      localStorage.setItem(SYNC_SHA_KEY, data.content.sha);
-    }
+    const sha = await updateJsonFile(SYNC_FILE, (existing) => {
+      const payload = { ...existing };
+      if (rolesRaw !== null) payload.roles = JSON.parse(rolesRaw);
+      return payload;
+    }, 'sync');
+    localStorage.setItem(SYNC_SHA_KEY, sha);
   } catch (_) { /* silent */ }
 }

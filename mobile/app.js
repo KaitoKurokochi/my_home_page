@@ -494,6 +494,7 @@ async function init() {
   if (!getToken()) { renderTokenSetup(); return; }
   pullSync();
   await fetchDepartmentLabels();
+  prefetchAllDepartmentProjectNames(knownDepartmentKeys());
   renderForm();
   loadNotes();
   reportLoaded = true;

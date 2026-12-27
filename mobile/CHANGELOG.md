@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project buttons under the labels, as on desktop: tapping one puts "Name: " at the head of the note (#915)
 - "Please select a label." when saving with no label, instead of doing nothing (#915)
 
+### Fixed
+- Project buttons appear right away when a label is picked: every department's status.md is prefetched at startup and shared with the report, and the previous label's buttons no longer linger while loading (#1002)
+
 ### Changed
 - The Save button itself shows Saving... / Saved; the line under it is for errors only, one fixed-height line (#914)
 - The selected role stays selected after saving, as on desktop (#915)

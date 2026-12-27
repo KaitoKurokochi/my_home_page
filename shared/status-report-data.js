@@ -36,6 +36,19 @@ function departmentName(key) {
   return entry ? entry[1] : key;
 }
 
+// One fetch per department per page load, shared by the status report and the project buttons
+// (#1002). A failed fetch is dropped from the cache so the next caller retries it.
+const _departmentStatusMdCache = new Map();  // department key -> Promise<string>
+
+function fetchDepartmentStatusMd(departmentKey) {
+  if (!_departmentStatusMdCache.has(departmentKey)) {
+    const pending = githubFetch(`${departmentKey}/status.md`);
+    pending.catch(() => _departmentStatusMdCache.delete(departmentKey));
+    _departmentStatusMdCache.set(departmentKey, pending);
+  }
+  return _departmentStatusMdCache.get(departmentKey);
+}
+
 // The displayable part of a status.md: drops the leading "# ..." title and any preamble before the
 // first "## " section.
 function extractStatusBody(md) {
@@ -131,9 +144,9 @@ async function fetchStatusReportData() {
   const selectedDepartments = AGENT_DEPARTMENTS.filter(([,, k]) => departmentKeys.has(k));
 
   const results = await Promise.all(
-    selectedDepartments.map(async ([path, name, key]) => {
+    selectedDepartments.map(async ([, name, key]) => {
       try {
-        const md = await githubFetch(path);
+        const md = await fetchDepartmentStatusMd(key);
         const status = extractStatusBody(md);
         if (!status) return null;
         return { name, status, departmentKey: key };
@@ -169,13 +182,12 @@ function extractTodoProjectNames(md) {
   return names;
 }
 
-const _departmentProjectsCache = new Map();  // department key -> Promise<string[]>
-
 // [] when the department has no subsections or its status.md cannot be read.
 function fetchDepartmentProjectNames(departmentKey) {
-  if (!_departmentProjectsCache.has(departmentKey)) {
-    _departmentProjectsCache.set(departmentKey,
-      githubFetch(`${departmentKey}/status.md`).then(extractTodoProjectNames).catch(() => []));
-  }
-  return _departmentProjectsCache.get(departmentKey);
+  return fetchDepartmentStatusMd(departmentKey).then(extractTodoProjectNames).catch(() => []);
+}
+
+// Fire-and-forget at page init so a label click finds its status.md already fetched (#1002).
+function prefetchAllDepartmentProjectNames(departmentKeys) {
+  departmentKeys.forEach(fetchDepartmentProjectNames);
 }

@@ -11,7 +11,7 @@ body {
   min-height: 100vh;
 }
 
-/* ── Right col header (calendar + apps + location) ────────────────────────────*/
+/* ── Right col header (calendar | apps, location, wake-up check) ─────────────*/
 
 .right-col-header {
   display: flex;
@@ -169,4 +169,38 @@ button.google-app-link {
 .google-app-link:hover svg {
   opacity: 1;
   transform: scale(1.12);
+}
+
+/* ── Wake-up check (under the location) ────────────────────────────────────── */
+/* Streak on its own line keeps the button about as narrow as the icon row. */
+.wake-check {
+  display: grid;
+  justify-items: end;
+  row-gap: 1px;
+  background: #fff;
+  border: 1px solid #e8eaed;
+  border-radius: 8px;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.7rem;
+  color: #3c4043;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.wake-check:hover { background: #f1f3f4; }
+.wake-check:disabled { opacity: 0.6; cursor: default; }
+.wake-check.hidden { display: none; }
+.wake-check-main {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wake-check-box { font-size: 0.85rem; line-height: 1; }
+.wake-check.checked { border-color: #34a853; }
+.wake-check.checked .wake-check-box { color: #34a853; }
+.wake-check-streak {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #e94560;
 }

@@ -1,4 +1,4 @@
-// ── Wake-up check (top bar, right of the calendar) ───────────────────────────
+// ── Wake-up check (top bar, under the location) ──────────────────────────────
 // "Wake up at 6" for today, plus the current streak. Dates checked live in vault's
 // my_home_page/runtime/wake_log.json as {"dates": ["YYYY-MM-DD", ...]} (sorted, unique).
 // Depends on: shared/github-client.js (githubFetch, updateJsonFile, getToken, localDateString)
@@ -33,11 +33,10 @@ function renderWakeCheck(button, dates, todayStr) {
   const streak = wakeStreak(dates, todayStr);
   button.classList.toggle('checked', checked);
   button.setAttribute('aria-pressed', String(checked));
-  // Two-line label keeps the button narrow enough for the 360px right column.
   button.innerHTML = `
     <span class="wake-check-main">
       <span class="wake-check-box">${checked ? '☑' : '☐'}</span>
-      <span class="wake-check-label">Wake up<br>at 6</span>
+      <span class="wake-check-label">Wake up at 6</span>
     </span>
     ${streak > 0 ? `<span class="wake-check-streak">${streak}日連続</span>` : ''}`;
 }

@@ -33,9 +33,12 @@ function renderWakeCheck(button, dates, todayStr) {
   const streak = wakeStreak(dates, todayStr);
   button.classList.toggle('checked', checked);
   button.setAttribute('aria-pressed', String(checked));
+  // Two-line label keeps the button narrow enough for the 360px right column.
   button.innerHTML = `
-    <span class="wake-check-box">${checked ? '☑' : '☐'}</span>
-    <span class="wake-check-label">Wake up at 6</span>
+    <span class="wake-check-main">
+      <span class="wake-check-box">${checked ? '☑' : '☐'}</span>
+      <span class="wake-check-label">Wake up<br>at 6</span>
+    </span>
     ${streak > 0 ? `<span class="wake-check-streak">${streak}日連続</span>` : ''}`;
 }
 

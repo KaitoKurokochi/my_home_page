@@ -223,6 +223,22 @@ body {
 
 .due-row.hidden { display: none; }
 
+/* Genre / rating buttons (books, video_content): rows of due-pill buttons */
+.media-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.media-row.hidden { display: none; }
+
+.media-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .due-pill {
   padding: 7px 14px;
   border-radius: 20px;

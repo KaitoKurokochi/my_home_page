@@ -90,6 +90,7 @@ function selectLabelPill(name) {
   });
   renderProjectRow();
   updateNoteTemplate();
+  renderMediaRow();
 }
 
 function setMention(item) {
@@ -144,6 +145,17 @@ function renderTokenSetup() {
 let selectedLabel = null;
 const selectedRoles = new Set();
 
+// Genre / rating buttons (books, video_content; ../shared/media-buttons.js). No refocus, as the
+// project row: the phone keyboard would cover the buttons.
+function renderMediaRow() {
+  const container = document.getElementById('media-row');
+  const textarea = document.getElementById('note-input');
+  if (!container || !textarea) return;
+  renderMediaButtons(container, textarea, selectedLabel, selectedRoles, {
+    rowClass: 'media-button-row', buttonClass: 'due-pill', refocus: false,
+  });
+}
+
 // Due quick buttons (Todo only)
 function renderDueRow() {
   const container = document.getElementById('due-row');
@@ -178,6 +190,7 @@ function renderForm() {
         <p class="section-title">Role</p>
         <div class="role-row" id="role-row"></div>
         <div class="due-row hidden" id="due-row"></div>
+        <div class="media-row hidden" id="media-row"></div>
       </div>
 
       <div id="mention-badge" class="mention-badge hidden">
@@ -229,6 +242,7 @@ function renderForm() {
       }
       renderDueRow();
       updateNoteTemplate();
+      renderMediaRow();
     });
     roleRow.appendChild(pill);
   });
@@ -236,7 +250,11 @@ function renderForm() {
   renderProjectRow();
   updateNoteTemplate();
   renderDueRow();
-  document.getElementById('note-input').addEventListener('input', renderDueRow);
+  renderMediaRow();
+  document.getElementById('note-input').addEventListener('input', () => {
+    renderDueRow();
+    renderMediaRow();
+  });
 
   document.getElementById('mention-badge').querySelector('.mention-clear').addEventListener('click', () => {
     currentMention = null;

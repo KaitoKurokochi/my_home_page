@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Files viewer renders markdown `| … |` tables as tables (header row, `code`/**bold** in cells, sideways scroll for wide tables) (#894)
 - Project buttons under the labels, as on desktop: tapping one puts "Name: " at the head of the note (#915)
 - "Please select a label." when saving with no label, instead of doing nothing (#915)
+- Genre / rating buttons for books and video_content notes: tapping one fills the template's ジャンル / 評価 line (rating only when the role is not Todo); genres come from the department toml via departments.json
 
 ### Fixed
 - Project buttons appear right away when a label is picked: every department's status.md is prefetched at startup and shared with the report, and the previous label's buttons no longer linger while loading (#1002)

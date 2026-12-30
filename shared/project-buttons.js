@@ -17,7 +17,8 @@ async function renderProjectButtons(container, textarea, label, { buttonClass, r
   // pending; a cached fetch resumes before the next paint, so this does not flicker.
   container.innerHTML = '';
   container.classList.add('hidden');
-  const subsectionProjects = key ? await fetchDepartmentProjectNames(key) : [];
+  // books/video_content's status.md subsections are genres, offered by media-buttons.js instead.
+  const subsectionProjects = key && !isMediaLabel(label) ? await fetchDepartmentProjectNames(key) : [];
   if (!isCurrentLabel(label)) return;
   const extras = key ? departmentExtraProjectButtons(key) : [];
   const projects = [...new Set([...subsectionProjects, ...extras])];

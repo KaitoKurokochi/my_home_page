@@ -556,7 +556,8 @@
 
 /* ── Due bar (Todo only) ──────────────────────────────────────────────────────*/
 
-.note-due-bar {
+.note-due-bar,
+.note-media-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -566,7 +567,8 @@
 
 .note-due-bar.hidden { display: none; }
 
-.note-due-btn {
+.note-due-btn,
+.note-media-btn {
   padding: 3px 10px;
   border-radius: 20px;
   border: 1.5px solid #dadce0;
@@ -578,12 +580,14 @@
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 
-.note-due-btn:hover {
+.note-due-btn:hover,
+.note-media-btn:hover {
   border-color: #137333;
   color: #137333;
 }
 
-.note-due-btn.selected {
+.note-due-btn.selected,
+.note-media-btn.selected {
   border-color: #137333;
   background: #e6f4ea;
   color: #137333;
@@ -591,3 +595,14 @@
 }
 
 
+
+/* ── Genre / rating bar (books, video_content; shared/media-buttons.js) ─────*/
+
+.note-media-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.note-media-bar.hidden { display: none; }

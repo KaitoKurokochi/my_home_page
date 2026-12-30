@@ -26,11 +26,21 @@ function departmentKeyForLabel(label) {
   return hit ? hit.key : label;
 }
 
-// The department toml's optional `project_buttons` (e.g. living's "To buy"), published by
+// A list field of the department toml's [department] table, published in departments.json by
 // agent-scripts' select_departments.py; [] when unset or before departments.json is fetched.
-function departmentExtraProjectButtons(departmentKey) {
+function departmentListField(departmentKey, field) {
   const hit = _departmentList.find(d => d.key === departmentKey);
-  return Array.isArray(hit && hit.project_buttons) ? hit.project_buttons : [];
+  return Array.isArray(hit && hit[field]) ? hit[field] : [];
+}
+
+// Extra note-form buttons, e.g. living's "To buy".
+function departmentExtraProjectButtons(departmentKey) {
+  return departmentListField(departmentKey, 'project_buttons');
+}
+
+// books/video_content genres: the ### subsections of their status.md/finished.md.
+function departmentGenres(departmentKey) {
+  return departmentListField(departmentKey, 'genres');
 }
 
 // Call after fetchDepartmentLabels(); falls back to DEPARTMENTS_FALLBACK (already keys) if that failed.

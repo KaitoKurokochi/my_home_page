@@ -66,6 +66,7 @@ function renderLabelBar() {
 
   renderProjectBar();
   updateNoteTemplate();
+  renderMediaBar();
 }
 
 // ── Project bar (shared/project-buttons.js) ──────────────────────────────────
@@ -104,6 +105,17 @@ function renderRoleBar() {
   });
   renderDueBar();
   updateNoteTemplate();
+  renderMediaBar();
+}
+
+// ── Genre / rating bar (books, video_content) ────────────────────────────────
+function renderMediaBar() {
+  const container = document.getElementById('note-media-bar');
+  const textarea = document.getElementById('note-input');
+  if (!container || !textarea) return;
+  renderMediaButtons(container, textarea, selectedLabel, selectedRoles, {
+    rowClass: 'note-media-row', buttonClass: 'note-media-btn', refocus: true,
+  });
 }
 
 // ── Due bar (Todo only) ───────────────────────────────────────────────────────
@@ -133,6 +145,7 @@ function renderNoteUI() {
     <form id="note-form" class="note-form" autocomplete="off">
       <div id="note-role-bar" class="note-role-bar"></div>
       <div id="note-due-bar" class="note-due-bar hidden"></div>
+      <div id="note-media-bar" class="note-media-bar hidden"></div>
       <div id="note-mention-badge" class="note-mention-badge hidden"></div>
       <textarea
         id="note-input"
@@ -151,7 +164,10 @@ function renderNoteUI() {
   if (!selectedLabel) selectedLabel = defaultLabelForZone(window.currentZone);
   renderLabelBar();
   renderRoleBar();
-  document.getElementById('note-input').addEventListener('input', renderDueBar);
+  document.getElementById('note-input').addEventListener('input', () => {
+    renderDueBar();
+    renderMediaBar();
+  });
 
   document.getElementById('note-form').addEventListener('submit', async (e) => {
     e.preventDefault();

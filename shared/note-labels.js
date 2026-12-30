@@ -32,14 +32,20 @@ function isVideoLabel(label) {
   return !!(label && (label.toLowerCase().includes('video') || label.toLowerCase().includes('entertainment')));
 }
 
+function isMediaLabel(label) {
+  return isBookLabel(label) || isVideoLabel(label);
+}
+
 // ── Label-specific templates ──────────────────────────────────────────────────
 
-const BOOKS_DONE_TEMPLATE = 'タイトル: \n著者: \n評価: \nジャンル: \n感想: \n';
-const BOOKS_TODO_TEMPLATE  = 'タイトル: \n著者: \nメモ: \n';
+// Keys match agent-scripts' lib/media_log.py parse_form_fields(); genre/rating come from
+// shared/media-buttons.js.
+const BOOKS_DONE_TEMPLATE = 'タイトル: \n著者: \nジャンル: \n評価: \n感想: \n';
+const BOOKS_TODO_TEMPLATE  = 'タイトル: \n著者: \nジャンル: \nメモ: \n';
 const BOOKS_TEMPLATES = [BOOKS_DONE_TEMPLATE, BOOKS_TODO_TEMPLATE];
 
 const VIDEO_DONE_TEMPLATE = 'タイトル: \n制作/監督: \nジャンル: \n評価: \n感想: \n';
-const VIDEO_TODO_TEMPLATE  = 'タイトル: \nメモ: \n';
+const VIDEO_TODO_TEMPLATE  = 'タイトル: \n制作/監督: \nジャンル: \nメモ: \n';
 const VIDEO_TEMPLATES = [VIDEO_DONE_TEMPLATE, VIDEO_TODO_TEMPLATE];
 
 const ALL_TEMPLATES = [...BOOKS_TEMPLATES, ...VIDEO_TEMPLATES];
